@@ -123,6 +123,7 @@ let T={},ITEMS=[],LES={},MD={},P={s:{},done:[],read:[],xp:0,streak:0,last:0};
 // # Заголовок урока; текст до первого ## – «Главное за минуту»; ## – новый экран;
 // :::ex Заголовок … ::: – пример; :::think – ход мысли; :::err – типичная ошибка;
 // :::task Заголовок … ??? … ::: – задание, ответ открывается кнопкой; > – «Коротко»; ``` – схема
+const pl=(n,a,b,c)=>{const m=n%10,h=n%100;return m==1&&h!=11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
 const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*(?!\s)(.+?)\*/g,"$1<i>$2</i>");
 function blocks(lines){
   let out="",para=[],list=null,quote=[];
@@ -219,7 +220,7 @@ function lesson(){
   if(V.step<0&&ms.length){
     const nx=ms.find(m=>!isRead(m[0]));
     app.innerHTML=`<div class="top"><button class="back" data-go="home">←</button><div class="pbar"><i style="width:${ms.filter(m=>isRead(m[0])).length/ms.length*100}%"></i></div></div>
-    <h1>${esc(T[k].name)}</h1><p class="sub">${ms.length} ${ms.length<5?"урока":"уроков"} и проверка по теме</p>
+    <h1>${esc(T[k].name)}</h1><p class="sub">${ms.length} ${pl(ms.length,"урок","урока","уроков")} и проверка по теме</p>
     ${T[k].sum?`<div class="sum"><h3>Главное за минуту</h3><ul>${T[k].sum.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
     <div class="mls" style="--c:${c}">${ms.map((m,i)=>`<button class="ml ${isRead(m[0])?"rd":""}" data-ml="${m[0]}" data-mt="${k}"><span class="k">${isRead(m[0])?"✓":i+1}</span><span class="t">${esc(m[1])}</span></button>`).join("")}</div>
     <div class="row">${nx?`<button class="btn ok" data-ml="${nx[0]}" data-mt="${k}">${ms.indexOf(nx)?"Продолжить":"Начать"}: урок ${ms.indexOf(nx)+1}</button>`:""}<button class="btn ${nx?"alt":"ok"}" data-a="check">Проверка по теме</button></div>`;
@@ -251,7 +252,7 @@ function ml(){
   const head=`<div class="top"><button class="back" data-lesson="${k}">←</button><div class="pbar"><i style="width:${(s+1)/(n+1)*100}%"></i></div><span class="sub">${s+1}/${n+1}</span></div>`;
   const tab=`<div class="tab"><span>${esc(T[k].name)} · урок ${idx+1}</span><span>${esc(d.title)}</span></div>`;
   if(s<0){
-    app.innerHTML=head+`<h1>${esc(d.title)}</h1><p class="sub">${n} ${n<5?"экрана":"экранов"} · примерно ${Math.max(3,Math.round(n*1.3))} мин</p>
+    app.innerHTML=head+`<h1>${esc(d.title)}</h1><p class="sub">${n} ${pl(n,"экран","экрана","экранов")} · примерно ${Math.max(3,Math.round(n*1.3))} мин</p>
     ${d.intro?`<div class="sum"><h3>Главное за минуту</h3>${d.intro.replace(/<ul>/,"<ul>")}</div>`:""}
     <div class="sum"><h3>В этом уроке</h3><ol class="toc">${d.screens.map(x=>`<li>${esc(x.h)}</li>`).join("")}</ol></div>
     <div class="row"><button class="btn ok" data-a="mlnext">Начать</button></div>`;
