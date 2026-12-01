@@ -2,171 +2,241 @@
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<title>Логика: игра</title>
+<title>Логика: обучение</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#1d1b4b;--bg2:#2a2766;--ink:#f4f3ff;--mute:#b9b6e6;--card:#ffffff;--cink:#1b1a33;--ok:#9be15d;--bad:#ff6b6b;--acc:#ffd23f}
+:root{color-scheme:dark;--bg:#1d1b4b;--bg2:#2a2766;--bg3:#363288;--ink:#f4f3ff;--mute:#b9b6e6;--card:#fff;--cink:#1b1a33;--ok:#9be15d;--bad:#ff6b6b;--mid:#ffb547;--acc:#ffd23f}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;-webkit-tap-highlight-color:transparent;user-select:none;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:760px;margin:0 auto;padding-block:20px 28px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
-h1{font-weight:800;font-size:clamp(30px,6vw,42px);line-height:1.05;letter-spacing:-.02em;margin:0}
-.seg{display:flex;background:var(--bg2);border-radius:999px;padding:4px}
-.seg button{border:0;background:none;color:var(--mute);font:500 15px Rubik,sans-serif;padding:10px 16px;border-radius:999px;cursor:pointer;min-height:44px}
-.seg button.on{background:var(--acc);color:#1d1b4b}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
-.chip{flex:none;border:2px solid var(--c);background:transparent;color:var(--ink);font:500 14px Rubik,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer}
-.chip.on{background:var(--c);color:#fff}
-.stats{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 10px;color:var(--mute);font-size:15px}
-.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
-.bar{height:8px;background:var(--bg2);border-radius:9px;overflow:hidden;margin-bottom:18px}
-.bar i{display:block;height:100%;background:var(--acc);transition:width .3s}
-.stage{position:relative;perspective:1400px}
-.stack{position:absolute;inset:0;border-radius:22px;background:#e9e7ff;transform:rotate(-3deg) translate(-6px,8px);opacity:.25}
-.stack.s2{transform:rotate(2.5deg) translate(8px,12px);opacity:.15}
-.card{position:relative;min-height:330px;cursor:pointer;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.3,.7,.3,1)}
-.card.flip{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;background:var(--card);color:var(--cink);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.18)}
-.back{transform:rotateY(180deg)}
-.tab{background:var(--c);color:#fff;font:700 13px Rubik,sans-serif;padding:10px 18px;display:flex;justify-content:space-between}
-.body{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:22px 26px;gap:12px}
-.q{font-weight:700;font-size:clamp(22px,4.4vw,30px);line-height:1.2;letter-spacing:-.01em}
-.a{font-size:clamp(18px,3.4vw,22px);line-height:1.4}
-.hint{color:#8a87b0;font-size:14px}
-.row{display:flex;gap:12px;margin-top:20px}
-.btn{flex:1;min-height:52px;border:0;border-radius:16px;font:700 16px Rubik,sans-serif;cursor:pointer}
-.btn.no{background:var(--bad);color:#2a0d0d}.btn.yes{background:var(--ok);color:#13260a}.btn.alt{background:var(--bg2);color:var(--ink)}
+body{margin:0;-webkit-tap-highlight-color:transparent;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding-block:16px 96px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font-weight:800;font-size:clamp(28px,6vw,38px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px}
+h2{font-size:20px;margin:22px 0 10px}
+.sub{color:var(--mute);margin:0}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--bg2);border-top:1px solid var(--bg3);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.nav button{flex:1;max-width:150px;border:0;background:none;color:var(--mute);font:500 13px Rubik,sans-serif;padding:6px 4px;border-radius:12px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px}
+.nav button b{font-size:20px;line-height:1}
+.nav button.on{color:var(--acc);background:var(--bg3)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--bg2);border-radius:16px;padding:12px;text-align:center}
+.stat b{display:block;font-size:26px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+.hero{background:var(--acc);color:#1d1b4b;border-radius:22px;padding:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0;box-shadow:0 8px 0 rgba(0,0,0,.2)}
+.hero p{margin:0;font-weight:500}.hero strong{display:block;font-size:22px}
+.btn{border:0;border-radius:16px;font:700 16px Rubik,sans-serif;cursor:pointer;min-height:52px;padding:0 18px}
 .btn:active{transform:translateY(2px)}
-.opts{display:grid;gap:10px;margin-top:18px}
+.btn.dark{background:#1d1b4b;color:var(--acc)}.btn.ok{background:var(--ok);color:#13260a}.btn.bad{background:var(--bad);color:#2a0d0d}.btn.mid{background:var(--mid);color:#2b1a00}.btn.alt{background:var(--bg2);color:var(--ink)}
+.row{display:flex;gap:10px;margin-top:16px}.row .btn{flex:1}
+.topic{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--bg2);border-radius:18px;padding:12px 14px;margin-bottom:10px;cursor:pointer;border:2px solid transparent;width:100%;text-align:left;color:var(--ink);font:inherit}
+.topic:hover{border-color:var(--c)}
+.num{width:38px;height:38px;border-radius:50%;background:var(--c);display:grid;place-items:center;font-weight:800}
+.topic .t{font-weight:700}.topic .m{font-size:13px;color:var(--mute)}
+.pbar{height:6px;background:var(--bg3);border-radius:6px;overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;background:var(--c)}
+.badge{font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;background:var(--bg3);color:var(--mute);white-space:nowrap}
+.badge.done{background:var(--ok);color:#13260a}
+.panel{background:var(--card);color:var(--cink);border-radius:22px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.2)}
+.tab{background:var(--c);color:#fff;font:700 13px Rubik,sans-serif;padding:10px 18px;display:flex;justify-content:space-between;gap:8px}
+.pbody{padding:22px;min-height:220px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.q{font-weight:700;font-size:clamp(20px,4.4vw,26px);line-height:1.25}
+.a{font-size:19px;line-height:1.4;border-top:2px dashed #ddd;padding-top:12px}
+.ex{padding:10px 12px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);border-radius:0 10px 10px 0;font-size:15px}
+.hint{color:#8a87b0;font-size:14px}
+.opts{display:grid;gap:10px;margin-top:14px}
 .opt{text-align:left;border:2px solid transparent;background:var(--bg2);color:var(--ink);font:400 16px/1.35 Rubik,sans-serif;padding:14px 16px;border-radius:14px;cursor:pointer;min-height:52px}
-.opt:hover{border-color:var(--mute)}
-.opt.ok{background:var(--ok);color:#13260a}.opt.bad{background:var(--bad);color:#2a0d0d}
-.opt:disabled{cursor:default}
-.card.qcard{min-height:200px}
-.qcard .face{position:relative;min-height:200px}
-.th{background:var(--card);color:var(--cink);border-radius:22px;overflow:hidden;margin-bottom:16px;box-shadow:0 8px 0 rgba(0,0,0,.18)}
-.th h2{margin:0;background:var(--c);color:#fff;font:700 18px Rubik,sans-serif;padding:12px 18px}
-.th dl{margin:0;padding:6px 18px 14px}
-.th dt{font-weight:700;margin-top:12px}
-.th dd{margin:4px 0 0;line-height:1.5}
-.ex{margin-top:8px;padding:10px 12px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);border-radius:0 10px 10px 0;font-size:15px}
-.end{text-align:center;padding:30px 10px}
-.big{font-weight:800;font-size:clamp(56px,14vw,88px);line-height:1;color:var(--acc)}
-.fb{min-height:24px;margin-top:12px;text-align:center;font-weight:500}
-@media(prefers-reduced-motion:reduce){.card{transition:none}}
-@media(max-width:600px){.card{min-height:300px}.seg button{padding:10px 12px;font-size:14px}}
+.opt:hover{border-color:var(--mute)}.opt.ok{background:var(--ok);color:#13260a}.opt.bad{background:var(--bad);color:#2a0d0d}.opt:disabled{cursor:default}
+.fb{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--bg2)}
+.fb b.ok{color:var(--ok)}.fb b.bad{color:var(--bad)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.top .back{background:var(--bg2);color:var(--ink);border:0;border-radius:12px;min-width:44px;min-height:44px;font-size:20px;cursor:pointer}
+.top .pbar{flex:1;height:10px}.top .pbar i{background:var(--acc)}
+.big{font-weight:800;font-size:clamp(56px,14vw,84px);line-height:1;color:var(--acc);text-align:center;margin:20px 0 6px}
+.center{text-align:center}
+.th{background:var(--card);color:var(--cink);border-radius:22px;overflow:hidden;margin-bottom:16px}
+.th h3{margin:0;background:var(--c);color:#fff;font-size:18px;padding:12px 18px}
+.th dl{margin:0;padding:4px 18px 16px}.th dt{font-weight:700;margin-top:12px}.th dd{margin:4px 0 0}.th .ex{margin-top:8px}
+.res{display:grid;grid-template-columns:1fr auto;gap:6px 12px;background:var(--bg2);border-radius:16px;padding:14px;margin-top:14px}
+.tip{background:var(--bg2);border-radius:16px;padding:14px;margin-top:16px;color:var(--mute);font-size:15px}
 </style>
 </head><body>
-<div class="wrap">
-  <header>
-    <h1>Логика: игра</h1>
-    <div class="seg" id="modes"><button data-m="cards" class="on">Карточки</button><button data-m="quiz">Викторина</button><button data-m="theory">Теория</button></div>
-  </header>
-  <div class="chips" id="chips"></div>
-  <div class="stats" id="stats"></div>
-  <div class="bar"><i id="prog"></i></div>
-  <main id="app"></main>
-</div>
-
+<div class="wrap" id="app"><p class="sub">Загружаю…</p></div>
+<nav class="nav" id="nav">
+  <button data-go="home"><b>◎</b>Путь</button>
+  <button data-go="review"><b>↻</b>Повторить</button>
+  <button data-go="exam"><b>✓</b>Экзамен</button>
+  <button data-go="theory"><b>☰</b>Теория</button>
+</nav>
 <script>
 {
-let T={},C=[];
-const KEY="logika-known";
-let known=new Set();
 const tg=window.Telegram&&window.Telegram.WebApp;
-const store={
- get(cb){try{if(tg&&tg.CloudStorage&&tg.initData){tg.CloudStorage.getItem(KEY,(e,v)=>cb(v||""));return}}catch(e){}let v="";try{v=localStorage.getItem(KEY)||""}catch(e){}cb(v)},
- set(v){try{if(tg&&tg.CloudStorage&&tg.initData)tg.CloudStorage.setItem(KEY,v)}catch(e){}try{localStorage.setItem(KEY,v)}catch(e){}}
-};
-const hap=k=>{try{tg&&tg.HapticFeedback&&(k?tg.HapticFeedback.notificationOccurred(k==="ok"?"success":"error"):tg.HapticFeedback.impactOccurred("light"))}catch(e){}};
 if(tg){try{tg.ready();tg.expand();tg.setHeaderColor("#1d1b4b");tg.setBackgroundColor("#1d1b4b");tg.disableVerticalSwipes&&tg.disableVerticalSwipes()}catch(e){}}
-const save=()=>store.set([...known].join(","));
-
-const $=s=>document.querySelector(s);
-const app=$("#app");
-let S={mode:"cards",topic:"all",order:[],pos:0,flip:false,known:0,score:0,streak:0,best:0,answered:null,opts:[]};
-const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const latest=()=>C.reduce((m,c)=>c.d>m?c.d:m,"");
-const pool=()=>C.filter(c=>S.topic==="all"||(S.topic==="new"?c.d===latest():S.topic==="todo"?!known.has(c.id):c.t===S.topic));
+const hap=k=>{try{tg&&tg.HapticFeedback&&(k?tg.HapticFeedback.notificationOccurred(k):tg.HapticFeedback.impactOccurred("light"))}catch(e){}};
+const KEY="logika-p2",OLD="logika-known";
+const useCloud=()=>tg&&tg.CloudStorage&&tg.initData;
+const store={
+ get(k,cb){try{if(useCloud()){tg.CloudStorage.getItem(k,(e,v)=>cb(v||""));return}}catch(e){}let v="";try{v=localStorage.getItem(k)||""}catch(e){}cb(v)},
+ set(k,v){try{if(useCloud())tg.CloudStorage.setItem(k,v)}catch(e){}try{localStorage.setItem(k,v)}catch(e){}}
+};
+const $=s=>document.querySelector(s),app=$("#app");
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const GAP=[0,1,3,7,14,30,60];          // интервалы повторения по «коробкам», в днях
+let T={},ITEMS=[],P={s:{},done:[],xp:0,streak:0,last:0};
+const save=()=>store.set(KEY,JSON.stringify(P));
 
-function reset(){S.order=shuffle(pool().map(c=>C.indexOf(c)));S.pos=0;S.flip=false;S.known=0;S.score=0;S.streak=0;S.answered=null;S.opts=[];render()}
+function build(d){
+  T=d.topics;
+  ITEMS=[...d.cards.map(c=>({key:"c"+c.id,t:c.t,kind:"card",q:c.q,a:c.a,d:c.d})),
+         ...(d.cases||[]).map(c=>({key:"k"+c.id,t:c.t,kind:"case",q:c.q,o:c.o,a:c.a,why:c.why,d:c.d}))];
+}
+const byTopic=t=>ITEMS.filter(i=>i.t===t);
+const st=k=>P.s[k];
+const due=()=>ITEMS.filter(i=>st(i.key)&&st(i.key)[1]<=today());
+const mastery=t=>{const it=byTopic(t);if(!it.length)return 0;return Math.round(it.reduce((s,i)=>s+Math.min((st(i.key)||[0])[0],4),0)/(it.length*4)*100)};
+const learned=()=>ITEMS.filter(i=>(st(i.key)||[0])[0]>=3).length;
+const level=()=>Math.floor(P.xp/200)+1;
 
-function chips(){
-  const nn=C.filter(c=>c.d===latest()).length,td=C.filter(c=>!known.has(c.id)).length;
-  const list=[["all","Все темы","#6f6ac9"],["new","Новое · "+nn,"#c9a000"],["todo","Не выучено · "+td,"#5b5a7a"],...Object.entries(T).map(([k,v])=>[k,v.name,v.color])];
-  $("#chips").innerHTML=list.map(([k,n,c])=>`<button class="chip ${S.topic===k?"on":""}" style="--c:${c}" data-t="${k}">${esc(n)}</button>`).join("");
+function touchDay(){const d=today();if(P.last===d)return;P.streak=P.last===d-1?P.streak+1:1;P.last=d}
+function grade(key,g){ // g: 0 не помню, 1 с трудом, 2 легко
+  const s=P.s[key]||[0,0];let b=s[0];
+  if(g===0)b=1;else if(g===1)b=Math.max(1,b);else b=Math.min(b+1,GAP.length-1);
+  P.s[key]=[b,today()+(g===0?0:g===1?Math.max(1,Math.ceil(GAP[b]/2)):GAP[b])];
+  if(g>0)P.xp+=g===2?10:6;touchDay();save();
 }
 
-function makeOpts(card){
-  const same=shuffle(C.filter(c=>c!==card&&c.t===card.t));
-  const other=shuffle(C.filter(c=>c!==card&&c.t!==card.t));
-  return shuffle([card,...same.concat(other).slice(0,3)]).map(c=>C.indexOf(c));
-}
+let V={view:"home"};
+function go(view,extra){V=Object.assign({view},extra||{});render();window.scrollTo(0,0)}
+function nav(){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===V.view||(V.view==="lesson"&&b.dataset.go==="home")||(V.view==="run"&&b.dataset.go===V.from)))}
 
 function render(){
-  chips();
-  document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===S.mode));
-  const n=S.order.length,done=S.pos>=n;
-  $("#prog").style.width=(n?Math.min(S.pos,n)/n*100:0)+"%";
-  if(S.mode==="theory"){
-    $("#stats").innerHTML=`<span>Конспект уроков</span><span>Тем: <b>${Object.keys(T).length}</b></span>`;
-    $("#prog").style.width="0%";
-    const ks=Object.keys(T).filter(k=>S.topic==="all"||S.topic==="new"||S.topic==="todo"||S.topic===k);
-    app.innerHTML=ks.map(k=>`<section class="th" style="--c:${T[k].color}"><h2>${esc(T[k].name)}</h2><dl>${(T[k].theory||[]).map(x=>`<dt>${esc(x.h)}</dt><dd>${esc(x.p)}${x.ex?`<div class="ex"><b>Пример.</b> ${esc(x.ex)}</div>`:""}</dd>`).join("")}</dl></section>`).join("");
+  nav();
+  if(V.view==="home")return home();
+  if(V.view==="theory")return theory();
+  if(V.view==="lesson")return lesson();
+  if(V.view==="review")return startRun("review");
+  if(V.view==="exam")return examIntro();
+  if(V.view==="run")return run();
+}
+
+function home(){
+  const dn=due().length,ks=Object.keys(T);
+  const next=ks.find(k=>!P.done.includes(k));
+  app.innerHTML=`<h1>Логика</h1><p class="sub">Уровень ${level()} · ${P.xp} очков</p>
+  <div class="stats"><div class="stat"><b>${P.streak}</b><span>дней подряд</span></div><div class="stat"><b>${learned()}</b><span>из ${ITEMS.length} выучено</span></div><div class="stat"><b>${P.done.length}/${ks.length}</b><span>тем пройдено</span></div></div>
+  ${dn?`<div class="hero"><div><strong>${dn} на повторение</strong><p>Повторите сегодня, пока не забылось</p></div><button class="btn dark" data-go="review">Начать</button></div>`:
+   next?`<div class="hero"><div><strong>Следующий урок</strong><p>${esc(T[next].name)}</p></div><button class="btn dark" data-lesson="${next}">Учить</button></div>`:
+   `<div class="hero"><div><strong>На сегодня всё повторено</strong><p>Проверьте себя на экзамене</p></div><button class="btn dark" data-go="exam">Экзамен</button></div>`}
+  <h2>Путь обучения</h2>
+  ${ks.map((k,i)=>{const m=mastery(k),d=P.done.includes(k);return `<button class="topic" style="--c:${T[k].color}" data-lesson="${k}"><span class="num">${i+1}</span><span><span class="t">${esc(T[k].name)}</span><div class="m">Освоено ${m}% · ${byTopic(k).length} вопросов</div><div class="pbar"><i style="width:${m}%"></i></div></span><span class="badge ${d?"done":""}">${d?"пройдено":"учить"}</span></button>`}).join("")}
+  <div class="tip">Как это работает: урок – это теория с примерами и проверка. Пройденные вопросы возвращаются на повторение через 1, 3, 7, 14 и 30 дней. Чем лучше помните, тем реже они приходят.</div>`;
+}
+
+function lesson(){
+  const k=V.t,th=T[k].theory||[],c=T[k].color;
+  if(V.step<th.length){
+    const x=th[V.step];
+    app.innerHTML=`<div class="top"><button class="back" data-go="home">←</button><div class="pbar"><i style="width:${V.step/th.length*50}%"></i></div></div>
+    <div class="panel" style="--c:${c}"><div class="tab"><span>${esc(T[k].name)} · теория</span><span>${V.step+1}/${th.length}</span></div>
+    <div class="pbody"><div class="q">${esc(x.h)}</div><div>${esc(x.p)}</div>${x.ex?`<div class="ex"><b>Пример.</b> ${esc(x.ex)}</div>`:""}</div></div>
+    <div class="row">${V.step?'<button class="btn alt" data-a="prev">Назад</button>':""}<button class="btn ok" data-a="nextth">${V.step===th.length-1?"К проверке":"Понятно"}</button></div>`;
     return;
   }
-  if(S.mode==="cards"){
-    $("#stats").innerHTML=`<span>Карточка <b>${Math.min(S.pos+1,n)}</b> из <b>${n}</b></span><span>Выучено всего: <b>${known.size}</b> из <b>${C.length}</b></span>`;
-    if(!n){app.innerHTML=`<div class="end"><p>Здесь пока пусто – все карточки выучены!</p></div>`;return}
-    if(done){app.innerHTML=`<div class="end"><div class="big">${S.known}/${n}</div><p>Столько карточек вы уже знаете.</p><div class="row"><button class="btn yes" data-a="restart">Ещё раз</button><button class="btn alt" data-a="toquiz">К викторине</button></div></div>`;return}
-    const c=C[S.order[S.pos]],tn=T[c.t].name,tc=T[c.t].color;
-    app.innerHTML=`<div class="stage"><div class="stack s2"></div><div class="stack"></div>
-      <div class="card ${S.flip?"flip":""}" id="card" style="--c:${tc}">
-        <div class="face"><div class="tab"><span>${esc(tn)}</span><span>№ ${c.id}</span></div><div class="body"><div class="q">${esc(c.q)}</div><div class="hint">Нажмите, чтобы перевернуть</div></div></div>
-        <div class="face back"><div class="tab"><span>Ответ</span><span>№ ${c.id}</span></div><div class="body"><div class="hint">${esc(c.q)}</div><div class="a">${esc(c.a)}</div></div></div>
-      </div></div>
-      <div class="row"><button class="btn no" data-a="again">Повторить</button><button class="btn yes" data-a="know">Знаю</button></div>`;
+  go("run",{mode:"lesson",t:k,from:"home",list:shuffle(byTopic(k)).map(i=>i.key)});
+}
+
+function startRun(mode){
+  let list;
+  if(mode==="review"){
+    list=shuffle(due()).slice(0,20).map(i=>i.key);
+    if(!list.length){
+      app.innerHTML=`<h1>Повторение</h1><div class="big">✓</div><p class="center">На сегодня повторять нечего.</p><p class="center sub">${Object.keys(P.s).length?"Следующие вопросы придут по расписанию.":"Начните с урока на вкладке «Путь»."}</p><div class="row"><button class="btn alt" data-go="home">На главную</button><button class="btn ok" data-go="exam">Экзамен</button></div>`;
+      return;
+    }
+  }
+  V={view:"run",mode,from:mode,list};run();
+}
+
+function examIntro(){
+  app.innerHTML=`<h1>Экзамен</h1><p class="sub">12 вопросов вперемешку из всех тем, без подсказок. В конце покажу слабые темы.</p>
+  <div class="tip">Смешивать темы полезно: так мозг учится различать похожие правила, например «после этого» и «скользкую дорожку».</div>
+  <div class="row"><button class="btn ok" data-a="exam">Начать экзамен</button></div>`;
+}
+
+function run(){
+  if(V.i===undefined){V.i=0;V.res=[];V.show=false;V.ans=null;V.opts=null}
+  const n=V.list.length;
+  if(V.i>=n)return finish();
+  const it=ITEMS.find(x=>x.key===V.list[V.i]),c=T[it.t].color;
+  const asMC=V.mode==="exam"||it.kind==="case"||(V.mode==="lesson");
+  const head=`<div class="top"><button class="back" data-go="home">←</button><div class="pbar"><i style="width:${(V.mode==="lesson"?50:0)+V.i/n*(V.mode==="lesson"?50:100)}%"></i></div><span class="sub">${V.i+1}/${n}</span></div>`;
+  const tab=`<div class="tab"><span>${esc(T[it.t].name)}${it.kind==="case"?" · ситуация":""}</span><span>${V.mode==="exam"?"экзамен":V.mode==="review"?"повторение":"проверка"}</span></div>`;
+  if(!asMC){
+    app.innerHTML=head+`<div class="panel" style="--c:${c}">${tab}<div class="pbody"><div class="q">${esc(it.q)}</div>${V.show?`<div class="a">${esc(it.a)}</div>`:'<div class="hint">Сначала вспомните ответ сами, потом откройте.</div>'}</div></div>`+
+    (V.show?`<p class="sub center" style="margin-top:14px">Насколько легко вспомнили?</p><div class="row"><button class="btn bad" data-g="0">Не вспомнил</button><button class="btn mid" data-g="1">С трудом</button><button class="btn ok" data-g="2">Легко</button></div>`:
+    `<div class="row"><button class="btn ok" data-a="show">Показать ответ</button></div>`);
     return;
   }
-  $("#stats").innerHTML=`<span>Вопрос <b>${Math.min(S.pos+1,n)}</b> из <b>${n}</b></span><span>Очки: <b>${S.score}</b> · серия: <b>${S.streak}</b></span>`;
-  if(done){
-    const p=n?Math.round(S.score/n*100):0;
-    app.innerHTML=`<div class="end"><div class="big">${p}%</div><p>Верно ${S.score} из ${n}. Лучшая серия: ${S.best}.</p><p class="hint" style="color:var(--mute)">${p>=80?"Отличный результат!":p>=50?"Хорошо, повторите карточки с ошибками.":"Стоит пройти карточки ещё раз."}</p><div class="row"><button class="btn yes" data-a="restart">Сыграть снова</button><button class="btn alt" data-a="tocards">К карточкам</button></div></div>`;return}
-  const c=C[S.order[S.pos]],tn=T[c.t].name,tc=T[c.t].color;
-  if(!S.opts.length)S.opts=makeOpts(c);
-  const ans=S.answered;
-  app.innerHTML=`<div class="card qcard" style="--c:${tc}"><div class="face"><div class="tab"><span>${esc(tn)}</span><span>№ ${c.id}</span></div><div class="body"><div class="q">${esc(c.q)}</div></div></div></div>
-    <div class="opts">${S.opts.map(id=>{let cls="";if(ans!==null){if(C[id]===c)cls="ok";else if(id===ans)cls="bad"}return `<button class="opt ${cls}" data-o="${id}" ${ans!==null?"disabled":""}>${esc(C[id].a)}</button>`}).join("")}</div>
-    <div class="fb">${ans===null?"":C[ans]===c?'<span style="color:var(--ok)">Верно!</span>':'<span style="color:var(--bad)">Не совсем, правильный ответ выделен зелёным</span>'}</div>
-    ${ans!==null?'<div class="row"><button class="btn yes" data-a="next">Дальше</button></div>':""}`;
+  if(!V.opts){
+    if(it.kind==="case"){const all=it.o.map((t,j)=>({t,ok:j===it.a}));V.opts=all.length>4?[all[it.a],...shuffle(all.filter(o=>!o.ok)).slice(0,3)]:all}
+    else{const same=shuffle(ITEMS.filter(x=>x.kind==="card"&&x!==it&&x.t===it.t)),oth=shuffle(ITEMS.filter(x=>x.kind==="card"&&x.t!==it.t));
+      V.opts=shuffle([{t:it.a,ok:true},...same.concat(oth).slice(0,3).map(x=>({t:x.a,ok:false}))])}
+    if(it.kind==="case")V.opts=shuffle(V.opts);
+  }
+  const a=V.ans;
+  app.innerHTML=head+`<div class="panel" style="--c:${c}">${tab}<div class="pbody"><div class="q">${esc(it.q)}</div></div></div>
+  <div class="opts">${V.opts.map((o,j)=>`<button class="opt ${a===null?"":o.ok?"ok":j===a?"bad":""}" data-o="${j}" ${a!==null?"disabled":""}>${esc(o.t)}</button>`).join("")}</div>
+  ${a!==null?`<div class="fb">${V.opts[a].ok?'<b class="ok">Верно!</b>':'<b class="bad">Не совсем.</b> Правильный ответ выделен зелёным.'} ${it.why?esc(it.why):it.kind==="card"&&!V.opts[a].ok?esc(it.q)+" – "+esc(it.a):""}</div><div class="row"><button class="btn ok" data-a="next">Дальше</button></div>`:""}`;
+}
+
+function answerMC(j){
+  const it=ITEMS.find(x=>x.key===V.list[V.i]),ok=V.opts[j].ok;V.ans=j;hap(ok?"success":"error");
+  V.res.push({t:it.t,ok});
+  if(V.mode!=="exam")grade(it.key,ok?2:0);else{if(!ok&&P.s[it.key])grade(it.key,0);else{P.xp+=ok?5:0;touchDay();save()}}
+  if(!ok&&V.mode!=="exam"&&!V.retry?.includes(it.key)){(V.retry=V.retry||[]).push(it.key);V.list.push(it.key)}
+  run();
+}
+
+function finish(){
+  const n=V.res.length,ok=V.res.filter(r=>r.ok).length,p=n?Math.round(ok/n*100):0;
+  if(V.mode==="lesson"&&p>=70&&!P.done.includes(V.t)){P.done.push(V.t);save()}
+  const per={};V.res.forEach(r=>{per[r.t]=per[r.t]||[0,0];per[r.t][1]++;if(r.ok)per[r.t][0]++});
+  const weak=Object.entries(per).filter(([t,[a,b]])=>a/b<.7).map(([t])=>t);
+  const msg=V.mode==="lesson"?(p>=70?"Тема пройдена! Вопросы придут на повторение завтра.":"Почти! Нужно 70%, повторите теорию и попробуйте ещё раз."):V.mode==="review"?"Повторение на сегодня сделано.":p>=80?"Отличный результат!":p>=50?"Неплохо, подтяните слабые темы.":"Стоит вернуться к урокам.";
+  app.innerHTML=`<div class="big">${p}%</div><p class="center">Верно ${ok} из ${n}. ${msg}</p>
+  ${V.mode==="exam"?`<div class="res">${Object.entries(per).map(([t,[a,b]])=>`<span>${esc(T[t].name)}</span><b style="color:${a/b<.7?"var(--bad)":"var(--ok)"}">${a}/${b}</b>`).join("")}</div>`:""}
+  <div class="row">${weak.length&&V.mode!=="review"?`<button class="btn mid" data-lesson="${weak[0]}">Повторить: ${esc(T[weak[0]].name)}</button>`:""}<button class="btn ok" data-go="home">На главную</button></div>`;
+  hap(p>=70?"success":"warning");
+}
+
+function theory(){
+  app.innerHTML=`<h1>Теория</h1><p class="sub">Конспект всех уроков с примерами</p><div style="height:14px"></div>`+Object.keys(T).map(k=>`<section class="th" style="--c:${T[k].color}"><h3>${esc(T[k].name)}</h3><dl>${(T[k].theory||[]).map(x=>`<dt>${esc(x.h)}</dt><dd>${esc(x.p)}${x.ex?`<div class="ex"><b>Пример.</b> ${esc(x.ex)}</div>`:""}</dd>`).join("")}</dl></section>`).join("");
 }
 
 document.addEventListener("click",e=>{
-  const t=e.target.closest("button,#card");if(!t)return;
-  if(t.id==="card"){hap();S.flip=!S.flip;t.classList.toggle("flip",S.flip);return}
-  if(t.dataset.m){S.mode=t.dataset.m;reset();return}
-  if(t.dataset.t){S.topic=t.dataset.t;reset();return}
-  if(t.dataset.o!==undefined&&S.answered===null){
-    const id=+t.dataset.o,c=C[S.order[S.pos]];S.answered=id;
-    if(C[id]===c){hap("ok");known.add(c.id);save();S.score++;S.streak++;S.best=Math.max(S.best,S.streak)}else{hap("bad");S.streak=0}
-    render();return}
-  const a=t.dataset.a;
-  if(a==="know"){known.add(C[S.order[S.pos]].id);save();S.known++;S.pos++;S.flip=false;render()}
-  else if(a==="again"){known.delete(C[S.order[S.pos]].id);save();S.order.push(S.order[S.pos]);S.pos++;S.flip=false;render()}
-  else if(a==="next"){S.pos++;S.answered=null;S.opts=[];render()}
-  else if(a==="restart")reset();
-  else if(a==="toquiz"){S.mode="quiz";reset()}
-  else if(a==="tocards"){S.mode="cards";reset()}
-});
-document.addEventListener("keydown",e=>{
-  if(S.mode==="cards"&&(e.key===" "||e.key==="Enter")){const c=$("#card");if(c){e.preventDefault();c.click()}}
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.go){hap();return go(b.dataset.go)}
+  if(b.dataset.lesson){hap();return go("lesson",{t:b.dataset.lesson,step:0})}
+  if(b.dataset.o!==undefined&&V.ans===null)return answerMC(+b.dataset.o);
+  if(b.dataset.g!==undefined){const it=V.list[V.i],g=+b.dataset.g;grade(it,g);V.res.push({t:ITEMS.find(x=>x.key===it).t,ok:g>0});hap(g?"success":"error");
+    if(g===0&&!V.retry?.includes(it)){(V.retry=V.retry||[]).push(it);V.list.push(it)}V.i++;V.show=false;return run()}
+  const a=b.dataset.a;
+  if(a==="nextth"){V.step++;return lesson()}
+  if(a==="prev"){V.step--;return lesson()}
+  if(a==="show"){V.show=true;hap();return run()}
+  if(a==="next"){V.i++;V.ans=null;V.opts=null;return run()}
+  if(a==="exam"){V={view:"run",mode:"exam",from:"exam",list:shuffle(ITEMS).slice(0,12).map(i=>i.key)};nav();return run()}
 });
 
-app.innerHTML='<p style="text-align:center;color:var(--mute)">Загружаю вопросы…</p>';
-fetch("questions.json?v="+Date.now()).then(r=>r.json()).then(d=>{T=d.topics;C=d.cards;store.get(v=>{known=new Set(v.split(",").filter(Boolean).map(Number));reset()})}).catch(()=>{app.innerHTML='<p style="text-align:center">Не удалось загрузить вопросы.</p>'});
+const V_=Date.now();Promise.all([fetch("questions.json?v="+V_).then(r=>r.json()),fetch("cases.json?v="+V_).then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([d,cs])=>{
+  d.cases=(d.cases||[]).concat(cs);build(d);
+  store.get(KEY,v=>{
+    if(v){try{P=Object.assign(P,JSON.parse(v))}catch(e){}render();return}
+    store.get(OLD,old=>{ // перенос прогресса из прошлой версии игры
+      old.split(",").filter(Boolean).forEach(id=>{P.s["c"+id]=[2,today()]});
+      if(old)save();render();
+    });
+  });
+}).catch(()=>{app.innerHTML='<p>Не удалось загрузить вопросы.</p>'});
 }
 </script>
 </body></html>
