@@ -126,8 +126,7 @@ function home(){
   ${dn?`<div class="hero"><div><strong>${dn} на повторение</strong><p>Повторите сегодня, пока не забылось</p></div><button class="btn dark" data-go="review">Начать</button></div>`:
    next?`<div class="hero"><div><strong>Следующий урок</strong><p>${esc(T[next].name)}</p></div><button class="btn dark" data-lesson="${next}">Учить</button></div>`:
    `<div class="hero"><div><strong>На сегодня всё повторено</strong><p>Проверьте себя на экзамене</p></div><button class="btn dark" data-go="exam">Экзамен</button></div>`}
-  <h2>Путь обучения</h2>
-  ${ks.map((k,i)=>{const m=mastery(k),d=P.done.includes(k);return `<button class="topic" style="--c:${T[k].color}" data-lesson="${k}"><span class="num">${i+1}</span><span><span class="t">${esc(T[k].name)}</span><div class="m">Освоено ${m}% · ${byTopic(k).length} вопросов</div><div class="pbar"><i style="width:${m}%"></i></div></span><span class="badge ${d?"done":""}">${d?"пройдено":"учить"}</span></button>`}).join("")}
+  ${ks.map((k,i)=>{const sec=T[k].sec||"Базовый курс",hd=i===0||sec!==(T[ks[i-1]].sec||"Базовый курс")?`<h2>${esc(sec)}</h2>`:"";return hd+(()=>{const m=mastery(k),d=P.done.includes(k);return `<button class="topic" style="--c:${T[k].color}" data-lesson="${k}"><span class="num">${i+1}</span><span><span class="t">${esc(T[k].name)}</span><div class="m">Освоено ${m}% · ${byTopic(k).length} вопросов</div><div class="pbar"><i style="width:${m}%"></i></div></span><span class="badge ${d?"done":""}">${d?"пройдено":"учить"}</span></button>`})()}).join("")}
   <div class="tip">Как это работает: урок – это теория с примерами и проверка. Пройденные вопросы возвращаются на повторение через 1, 3, 7, 14 и 30 дней. Чем лучше помните, тем реже они приходят.</div>`;
 }
 
@@ -209,7 +208,7 @@ function finish(){
 }
 
 function theory(){
-  app.innerHTML=`<h1>Теория</h1><p class="sub">Конспект всех уроков с примерами</p><div style="height:14px"></div>`+Object.keys(T).map(k=>`<section class="th" style="--c:${T[k].color}"><h3>${esc(T[k].name)}</h3><dl>${(T[k].theory||[]).map(x=>`<dt>${esc(x.h)}</dt><dd>${esc(x.p)}${x.ex?`<div class="ex"><b>Пример.</b> ${esc(x.ex)}</div>`:""}</dd>`).join("")}</dl></section>`).join("");
+  app.innerHTML=`<h1>Теория</h1><p class="sub">Конспект всех уроков с примерами</p><div style="height:14px"></div>`+Object.keys(T).map((k,i,ks)=>{const sec=T[k].sec||"Базовый курс";return (i===0||sec!==(T[ks[i-1]].sec||"Базовый курс")?`<h2>${esc(sec)}</h2>`:"")+`<section class="th" style="--c:${T[k].color}"><h3>${esc(T[k].name)}</h3><dl>${(T[k].theory||[]).map(x=>`<dt>${esc(x.h)}</dt><dd>${esc(x.p)}${x.ex?`<div class="ex"><b>Пример.</b> ${esc(x.ex)}</div>`:""}</dd>`).join("")}</dl></section>`}).join("");
 }
 
 document.addEventListener("click",e=>{
@@ -227,8 +226,11 @@ document.addEventListener("click",e=>{
   if(a==="exam"){V={view:"run",mode:"exam",from:"exam",list:shuffle(ITEMS).slice(0,12).map(i=>i.key)};nav();return run()}
 });
 
-const V_=Date.now();Promise.all([fetch("questions.json?v="+V_).then(r=>r.json()),fetch("cases.json?v="+V_).then(r=>r.ok?r.json():[]).catch(()=>[])]).then(([d,cs])=>{
-  d.cases=(d.cases||[]).concat(cs);build(d);
+const V_=Date.now(),get=f=>fetch(f+"?v="+V_).then(r=>{if(!r.ok)throw 0;return r.json()});
+get("manifest.json").catch(()=>["questions.json","cases.json"]).then(fs=>Promise.all(fs.map(f=>get(f).catch(()=>null)))).then(parts=>{
+  const d={topics:{},cards:[],cases:[]};
+  parts.forEach(p=>{if(!p)return;if(Array.isArray(p)){d.cases.push(...p);return}Object.assign(d.topics,p.topics||{});d.cards.push(...(p.cards||[]));d.cases.push(...(p.cases||[]))});
+  if(!d.cards.length)throw 0;build(d);
   store.get(KEY,v=>{
     if(v){try{P=Object.assign(P,JSON.parse(v))}catch(e){}render();return}
     store.get(OLD,old=>{ // перенос прогресса из прошлой версии игры
