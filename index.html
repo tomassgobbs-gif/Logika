@@ -6,12 +6,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday learning game, bright but focused
-   IDEA a stack of study index cards with coloured topic tabs, flipped and sorted into piles
-   PICTURE the big card itself, centred, with its topic tab and a fanned stack behind
-   COLOUR deep indigo ground, white cards, topic colours as tabs, lime accent for correct, coral for wrong
-   TYPE Rubik 800 display + Rubik text
-   LAYOUT title and mode switch on one line, topic chips, card large in the middle, controls under it; same order on phone */
 :root{color-scheme:dark;--bg:#1d1b4b;--bg2:#2a2766;--ink:#f4f3ff;--mute:#b9b6e6;--card:#ffffff;--cink:#1b1a33;--ok:#9be15d;--bad:#ff6b6b;--acc:#ffd23f}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -52,18 +46,23 @@ h1{font-weight:800;font-size:clamp(30px,6vw,42px);line-height:1.05;letter-spacin
 .opt:disabled{cursor:default}
 .card.qcard{min-height:200px}
 .qcard .face{position:relative;min-height:200px}
+.th{background:var(--card);color:var(--cink);border-radius:22px;overflow:hidden;margin-bottom:16px;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.th h2{margin:0;background:var(--c);color:#fff;font:700 18px Rubik,sans-serif;padding:12px 18px}
+.th dl{margin:0;padding:6px 18px 14px}
+.th dt{font-weight:700;margin-top:12px}
+.th dd{margin:4px 0 0;line-height:1.5}
+.ex{margin-top:8px;padding:10px 12px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);border-radius:0 10px 10px 0;font-size:15px}
 .end{text-align:center;padding:30px 10px}
 .big{font-weight:800;font-size:clamp(56px,14vw,88px);line-height:1;color:var(--acc)}
 .fb{min-height:24px;margin-top:12px;text-align:center;font-weight:500}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 @media(max-width:600px){.card{min-height:300px}.seg button{padding:10px 12px;font-size:14px}}
 </style>
-
 </head><body>
 <div class="wrap">
   <header>
     <h1>Логика: игра</h1>
-    <div class="seg" id="modes"><button data-m="cards" class="on">Карточки</button><button data-m="quiz">Викторина</button></div>
+    <div class="seg" id="modes"><button data-m="cards" class="on">Карточки</button><button data-m="quiz">Викторина</button><button data-m="theory">Теория</button></div>
   </header>
   <div class="chips" id="chips"></div>
   <div class="stats" id="stats"></div>
@@ -112,6 +111,13 @@ function render(){
   document.querySelectorAll("#modes button").forEach(b=>b.classList.toggle("on",b.dataset.m===S.mode));
   const n=S.order.length,done=S.pos>=n;
   $("#prog").style.width=(n?Math.min(S.pos,n)/n*100:0)+"%";
+  if(S.mode==="theory"){
+    $("#stats").innerHTML=`<span>Конспект уроков</span><span>Тем: <b>${Object.keys(T).length}</b></span>`;
+    $("#prog").style.width="0%";
+    const ks=Object.keys(T).filter(k=>S.topic==="all"||S.topic==="new"||S.topic==="todo"||S.topic===k);
+    app.innerHTML=ks.map(k=>`<section class="th" style="--c:${T[k].color}"><h2>${esc(T[k].name)}</h2><dl>${(T[k].theory||[]).map(x=>`<dt>${esc(x.h)}</dt><dd>${esc(x.p)}${x.ex?`<div class="ex"><b>Пример.</b> ${esc(x.ex)}</div>`:""}</dd>`).join("")}</dl></section>`).join("");
+    return;
+  }
   if(S.mode==="cards"){
     $("#stats").innerHTML=`<span>Карточка <b>${Math.min(S.pos+1,n)}</b> из <b>${n}</b></span><span>Выучено всего: <b>${known.size}</b> из <b>${C.length}</b></span>`;
     if(!n){app.innerHTML=`<div class="end"><p>Здесь пока пусто – все карточки выучены!</p></div>`;return}
@@ -163,5 +169,4 @@ app.innerHTML='<p style="text-align:center;color:var(--mute)">Загружаю �
 fetch("questions.json?v="+Date.now()).then(r=>r.json()).then(d=>{T=d.topics;C=d.cards;store.get(v=>{known=new Set(v.split(",").filter(Boolean).map(Number));reset()})}).catch(()=>{app.innerHTML='<p style="text-align:center">Не удалось загрузить вопросы.</p>'});
 }
 </script>
-
 </body></html>
