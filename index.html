@@ -64,6 +64,34 @@ h2{font-size:20px;margin:22px 0 10px}
 .th dl{margin:0;padding:4px 18px 16px}.th dt{font-weight:700;margin-top:12px}.th dd{margin:4px 0 0}.th .ex{margin-top:8px}
 .res{display:grid;grid-template-columns:1fr auto;gap:6px 12px;background:var(--bg2);border-radius:16px;padding:14px;margin-top:14px}
 .tip{background:var(--bg2);border-radius:16px;padding:14px;margin-top:16px;color:var(--mute);font-size:15px}
+/* мини-уроки */
+.mls{display:grid;gap:8px;margin:12px 0}
+.ml{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;background:var(--bg2);border:2px solid transparent;border-radius:16px;padding:12px 14px;color:var(--ink);font:inherit;text-align:left;cursor:pointer;width:100%}
+.ml:hover{border-color:var(--c)}
+.ml .k{width:30px;height:30px;border-radius:50%;background:var(--bg3);display:grid;place-items:center;font-weight:700;font-size:14px}
+.ml.rd .k{background:var(--ok);color:#13260a}
+.ml .t{font-weight:500}
+.les{background:var(--card);color:var(--cink);border-radius:22px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.2)}
+.les .lb{padding:20px 20px 24px;font-size:17px;line-height:1.6}
+.les h2{margin:0 0 14px;font-size:clamp(21px,4.6vw,25px);line-height:1.25;color:var(--cink)}
+.les p{margin:0 0 12px}
+.les ul,.les ol{margin:0 0 12px;padding-left:22px}.les li{margin:4px 0}
+.les b{font-weight:700}
+.les .ex,.les .think,.les .task,.les .short,.les pre{margin:14px 0}
+.les .ex{font-size:16px}
+.les .bh{display:block;font-weight:700;margin-bottom:6px;font-size:15px;text-transform:uppercase;letter-spacing:.03em;color:color-mix(in srgb,var(--c) 70%,#000)}
+.les .think{background:#eef1ff;border-radius:12px;padding:12px 14px;font-size:16px}
+.les .think .bh{color:#3a3f9a}
+.les .err{background:#fff0f0;border-radius:12px;padding:12px 14px;font-size:16px;margin:14px 0}
+.les .err .bh{color:#b3261e}
+.les .task{border:2px dashed var(--c);border-radius:14px;padding:14px;font-size:16px}
+.les .ans{display:none;border-top:2px dashed #ddd;margin-top:12px;padding-top:12px}
+.les .ans.on{display:block}
+.les .reveal{margin-top:6px;background:var(--c);color:#fff;min-height:44px;font-size:15px}
+.les .short{font-size:16px}
+.les pre{background:#f3f3f8;border-radius:12px;padding:12px;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}
+.les .ex>*:last-child,.les .think>*:last-child,.les .task>*:last-child,.les .err>*:last-child,.les .ans>*:last-child{margin-bottom:0}
+.rd-all .les{margin-bottom:16px}
 </style>
 </head><body>
 <div class="wrap" id="app"><p class="sub">Загружаю…</p></div>
@@ -89,7 +117,54 @@ const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const GAP=[0,1,3,7,14,30,60];          // интервалы повторения по «коробкам», в днях
-let T={},ITEMS=[],P={s:{},done:[],xp:0,streak:0,last:0};
+let T={},ITEMS=[],LES={},MD={},P={s:{},done:[],read:[],xp:0,streak:0,last:0};
+
+// ---- мини-уроки: разметка в стиле markdown ----
+// # Заголовок урока; текст до первого ## – «Главное за минуту»; ## – новый экран;
+// :::ex Заголовок … ::: – пример; :::think – ход мысли; :::err – типичная ошибка;
+// :::task Заголовок … ??? … ::: – задание, ответ открывается кнопкой; > – «Коротко»; ``` – схема
+const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|[^*])\*(?!\s)(.+?)\*/g,"$1<i>$2</i>");
+function blocks(lines){
+  let out="",para=[],list=null,quote=[];
+  const flushP=()=>{if(para.length){out+=`<p>${inl(para.join(" "))}</p>`;para=[]}};
+  const flushL=()=>{if(list){out+=`<${list.t}>${list.i.map(x=>`<li>${inl(x)}</li>`).join("")}</${list.t}>`;list=null}};
+  const flushQ=()=>{if(quote.length){out+=`<div class="short">${inl(quote.join(" "))}</div>`;quote=[]}};
+  const flush=()=>{flushP();flushL();flushQ()};
+  for(let i=0;i<lines.length;i++){
+    const ln=lines[i],tr=ln.trim();
+    if(tr.startsWith("```")){flush();const buf=[];i++;while(i<lines.length&&!lines[i].trim().startsWith("```"))buf.push(lines[i++]);out+=`<pre>${esc(buf.join("\n"))}</pre>`;continue}
+    const m=tr.match(/^:::(\w+)\s*(.*)$/);
+    if(m){flush();const buf=[];let depth=0;i++;
+      while(i<lines.length){const t2=lines[i].trim();if(/^:::\w/.test(t2))depth++;else if(t2===":::"){if(!depth)break;depth--}buf.push(lines[i]);i++}
+      const type=m[1],ttl=m[2]||{ex:"Пример",think:"Ход мысли",err:"Типичная ошибка",task:"Задание"}[type]||"";
+      if(type==="task"){const k=buf.findIndex(x=>x.trim()==="???");const q=k<0?buf:buf.slice(0,k),a=k<0?[]:buf.slice(k+1);
+        out+=`<div class="task"><span class="bh">${inl(ttl)}</span>${blocks(q)}<button class="btn reveal" data-a="reveal">Показать ответ</button><div class="ans">${blocks(a)}</div></div>`}
+      else out+=`<div class="${type==="ex"?"ex":type}"><span class="bh">${inl(ttl)}</span>${blocks(buf)}</div>`;
+      continue}
+    if(!tr){flush();continue}
+    if(tr.startsWith(">")){flushP();flushL();quote.push(tr.replace(/^>\s?/,""));continue}
+    const li=tr.match(/^(-|\d+\.)\s+(.*)$/);
+    if(li){flushP();flushQ();const t=li[1]==="-"?"ul":"ol";if(!list||list.t!==t){flushL();list={t,i:[]}}list.i.push(li[2]);continue}
+    if(list&&/^\s{2,}/.test(ln)){list.i[list.i.length-1]+=" "+tr;continue}
+    flushL();flushQ();para.push(tr);
+  }
+  flush();return out;
+}
+function parseMD(src){
+  const L=src.replace(/\r/g,"").split("\n");let title="",i=0;
+  while(i<L.length&&!L[i].trim())i++;
+  if(L[i]&&L[i].startsWith("# ")){title=L[i].slice(2).trim();i++}
+  const intro=[],screens=[];let cur=null;
+  for(;i<L.length;i++){
+    const ln=L[i];
+    if(ln.startsWith("## ")){cur={h:ln.slice(3).trim(),l:[]};screens.push(cur);continue}
+    (cur?cur.l:intro).push(ln);
+  }
+  return {title,intro:blocks(intro),screens:screens.map(s=>({h:s.h,html:blocks(s.l)}))};
+}
+const loadML=id=>MD[id]?Promise.resolve(MD[id]):fetch("lessons/"+id+".md?v="+V_).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>MD[id]=parseMD(t));
+const mlList=t=>LES[t]||[];
+const isRead=id=>(P.read||[]).includes(id);
 const save=()=>store.set(KEY,JSON.stringify(P));
 
 function build(d){
@@ -114,13 +189,14 @@ function grade(key,g){ // g: 0 не помню, 1 с трудом, 2 легко
 
 let V={view:"home"};
 function go(view,extra){V=Object.assign({view},extra||{});render();window.scrollTo(0,0)}
-function nav(){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===V.view||(V.view==="lesson"&&b.dataset.go==="home")||(V.view==="run"&&b.dataset.go===V.from)))}
+function nav(){document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===V.view||((V.view==="lesson"||V.view==="ml")&&b.dataset.go==="home")||(V.view==="run"&&b.dataset.go===V.from)))}
 
 function render(){
   nav();
   if(V.view==="home")return home();
   if(V.view==="theory")return theory();
   if(V.view==="lesson")return lesson();
+  if(V.view==="ml")return ml();
   if(V.view==="review")return startRun("review");
   if(V.view==="exam")return examIntro();
   if(V.view==="run")return run();
@@ -139,7 +215,16 @@ function home(){
 }
 
 function lesson(){
-  const k=V.t,th=T[k].theory||[],c=T[k].color;
+  const k=V.t,th=T[k].theory||[],c=T[k].color,ms=mlList(k);
+  if(V.step<0&&ms.length){
+    const nx=ms.find(m=>!isRead(m[0]));
+    app.innerHTML=`<div class="top"><button class="back" data-go="home">←</button><div class="pbar"><i style="width:${ms.filter(m=>isRead(m[0])).length/ms.length*100}%"></i></div></div>
+    <h1>${esc(T[k].name)}</h1><p class="sub">${ms.length} ${ms.length<5?"урока":"уроков"} и проверка по теме</p>
+    ${T[k].sum?`<div class="sum"><h3>Главное за минуту</h3><ul>${T[k].sum.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+    <div class="mls" style="--c:${c}">${ms.map((m,i)=>`<button class="ml ${isRead(m[0])?"rd":""}" data-ml="${m[0]}" data-mt="${k}"><span class="k">${isRead(m[0])?"✓":i+1}</span><span class="t">${esc(m[1])}</span></button>`).join("")}</div>
+    <div class="row">${nx?`<button class="btn ok" data-ml="${nx[0]}" data-mt="${k}">${ms.indexOf(nx)?"Продолжить":"Начать"}: урок ${ms.indexOf(nx)+1}</button>`:""}<button class="btn ${nx?"alt":"ok"}" data-a="check">Проверка по теме</button></div>`;
+    return;
+  }
   if(V.step<0){
     app.innerHTML=`<div class="top"><button class="back" data-go="home">←</button><div class="pbar"><i style="width:0%"></i></div></div>
     <h1>${esc(T[k].name)}</h1><p class="sub">${th.length} шагов теории и проверка</p>
@@ -157,6 +242,31 @@ function lesson(){
     return;
   }
   go("run",{mode:"lesson",t:k,from:"home",list:shuffle(byTopic(k)).map(i=>i.key)});
+}
+
+function ml(){
+  const k=V.t,id=V.id,c=T[k].color,ms=mlList(k),idx=ms.findIndex(m=>m[0]===id);
+  if(!MD[id]){app.innerHTML=`<p class="sub">Загружаю урок…</p>`;loadML(id).then(()=>V.view==="ml"&&V.id===id&&ml()).catch(()=>{app.innerHTML=`<p>Не удалось загрузить урок.</p><div class="row"><button class="btn alt" data-lesson="${k}">Назад</button></div>`});return}
+  const d=MD[id],n=d.screens.length,s=V.s;
+  const head=`<div class="top"><button class="back" data-lesson="${k}">←</button><div class="pbar"><i style="width:${(s+1)/(n+1)*100}%"></i></div><span class="sub">${s+1}/${n+1}</span></div>`;
+  const tab=`<div class="tab"><span>${esc(T[k].name)} · урок ${idx+1}</span><span>${esc(d.title)}</span></div>`;
+  if(s<0){
+    app.innerHTML=head+`<h1>${esc(d.title)}</h1><p class="sub">${n} ${n<5?"экрана":"экранов"} · примерно ${Math.max(3,Math.round(n*1.3))} мин</p>
+    ${d.intro?`<div class="sum"><h3>Главное за минуту</h3>${d.intro.replace(/<ul>/,"<ul>")}</div>`:""}
+    <div class="sum"><h3>В этом уроке</h3><ol class="toc">${d.screens.map(x=>`<li>${esc(x.h)}</li>`).join("")}</ol></div>
+    <div class="row"><button class="btn ok" data-a="mlnext">Начать</button></div>`;
+    return;
+  }
+  const x=d.screens[s],last=s===n-1,nxt=ms[idx+1];
+  app.innerHTML=head+`<div class="les" style="--c:${c}">${tab}<div class="lb"><h2>${esc(x.h)}</h2>${x.html}</div></div>
+  <div class="row"><button class="btn alt" data-a="mlprev">Назад</button><button class="btn ok" data-a="mlnext">${last?"Урок пройден ✓":"Дальше"}</button></div>
+  ${last&&nxt?`<p class="sub center" style="margin-top:12px">Дальше: ${esc(nxt[1])}</p>`:""}`;
+}
+function mlDone(){
+  const k=V.t,ms=mlList(k),idx=ms.findIndex(m=>m[0]===V.id),nxt=ms[idx+1];
+  P.read=P.read||[];if(!P.read.includes(V.id)){P.read.push(V.id);P.xp+=15}touchDay();save();hap("success");
+  if(nxt)return go("ml",{t:k,id:nxt[0],s:-1});
+  go("lesson",{t:k,step:-1});
 }
 
 function startRun(mode){
@@ -224,17 +334,22 @@ function finish(){
 }
 
 function theory(){
-  app.innerHTML=`<h1>Теория</h1><p class="sub">Конспект всех уроков с примерами</p><div style="height:14px"></div>`+Object.keys(T).map((k,i,ks)=>{const sec=T[k].sec||"Базовый курс";return (i===0||sec!==(T[ks[i-1]].sec||"Базовый курс")?`<h2>${esc(sec)}</h2>`:"")+`<section class="th" style="--c:${T[k].color}"><h3>${esc(T[k].name)}</h3><dl>${T[k].sum?`<dd class="short" style="margin-top:12px"><b>Главное:</b> ${T[k].sum.map(esc).join(". ")}.</dd>`:""}${(T[k].theory||[]).map(x=>`<dt>${esc(x.h)}</dt><dd>${esc(x.p)}${x.ex?`<div class="ex"><b>Пример.</b> ${esc(x.ex)}</div>`:""}${x.s?`<div class="short" style="margin-top:8px"><b>Коротко:</b> ${esc(x.s)}</div>`:""}</dd>`).join("")}</dl></section>`}).join("");
+  app.innerHTML=`<h1>Теория</h1><p class="sub">Конспект всех уроков с примерами</p><div style="height:14px"></div>`+Object.keys(T).map((k,i,ks)=>{const sec=T[k].sec||"Базовый курс";return (i===0||sec!==(T[ks[i-1]].sec||"Базовый курс")?`<h2>${esc(sec)}</h2>`:"")+`<section class="th" style="--c:${T[k].color}"><h3>${esc(T[k].name)}</h3><dl>${T[k].sum?`<dd class="short" style="margin-top:12px"><b>Главное:</b> ${T[k].sum.map(esc).join(". ")}.</dd>`:""}${(mlList(k).length?`<dd class="mls" style="--c:${T[k].color}">${mlList(k).map((m,j)=>`<button class="ml ${isRead(m[0])?"rd":""}" data-ml="${m[0]}" data-mt="${k}"><span class="k">${isRead(m[0])?"✓":j+1}</span><span class="t">${esc(m[1])}</span></button>`).join("")}</dd>`:(T[k].theory||[]).map(x=>`<dt>${esc(x.h)}</dt><dd>${esc(x.p)}${x.ex?`<div class="ex"><b>Пример.</b> ${esc(x.ex)}</div>`:""}${x.s?`<div class="short" style="margin-top:8px"><b>Коротко:</b> ${esc(x.s)}</div>`:""}</dd>`).join(""))}</dl></section>`}).join("");
 }
 
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.go){hap();return go(b.dataset.go)}
   if(b.dataset.lesson){hap();return go("lesson",{t:b.dataset.lesson,step:-1})}
+  if(b.dataset.ml){hap();return go("ml",{t:b.dataset.mt,id:b.dataset.ml,s:-1})}
   if(b.dataset.o!==undefined&&V.ans===null)return answerMC(+b.dataset.o);
   if(b.dataset.g!==undefined){const it=V.list[V.i],g=+b.dataset.g;grade(it,g);V.res.push({t:ITEMS.find(x=>x.key===it).t,ok:g>0});hap(g?"success":"error");
     if(g===0&&!V.retry?.includes(it)){(V.retry=V.retry||[]).push(it);V.list.push(it)}V.i++;V.show=false;return run()}
   const a=b.dataset.a;
+  if(a==="reveal"){const an=b.nextElementSibling;an.classList.add("on");b.remove();hap();return}
+  if(a==="mlnext"){const n=MD[V.id].screens.length;if(V.s>=n-1)return mlDone();V.s++;render();window.scrollTo(0,0);return}
+  if(a==="mlprev"){if(V.s>-1)V.s--;render();window.scrollTo(0,0);return}
+  if(a==="check"){hap();return go("run",{mode:"lesson",t:V.t,from:"home",list:shuffle(byTopic(V.t)).map(i=>i.key)})}
   if(a==="nextth"){V.step++;return lesson()}
   if(a==="prev"){V.step--;return lesson()}
   if(a==="show"){V.show=true;hap();return run()}
@@ -247,6 +362,8 @@ get("manifest.json").catch(()=>["questions.json","cases.json"]).then(fs=>Promise
   const d={topics:{},cards:[],cases:[]};
   parts.forEach(p=>{if(!p)return;if(Array.isArray(p)){d.cases.push(...p);return}Object.assign(d.topics,p.topics||{});d.cards.push(...(p.cards||[]));d.cases.push(...(p.cases||[]))});
   if(!d.cards.length)throw 0;build(d);
+  return get("lessons.json").then(l=>{LES=l||{}}).catch(()=>{});
+}).then(()=>{
   store.get(KEY,v=>{
     if(v){try{P=Object.assign(P,JSON.parse(v))}catch(e){}render();return}
     store.get(OLD,old=>{ // перенос прогресса из прошлой версии игры
