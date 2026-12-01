@@ -39,6 +39,14 @@ h2{font-size:20px;margin:22px 0 10px}
 .pbody{padding:22px;min-height:220px;display:flex;flex-direction:column;justify-content:center;gap:12px}
 .q{font-weight:700;font-size:clamp(20px,4.4vw,26px);line-height:1.25}
 .a{font-size:19px;line-height:1.4;border-top:2px dashed #ddd;padding-top:12px}
+.hook{font-style:italic;color:color-mix(in srgb,var(--c) 75%,#000);font-weight:500;font-size:17px}
+.short{background:#fff6d6;border-radius:12px;padding:10px 12px;font-size:15px}
+.short b{color:#8a6a00}
+.sum{background:var(--bg2);border-radius:18px;padding:16px 18px;margin:12px 0}
+.sum h3{margin:0 0 8px;font-size:17px;color:var(--acc)}
+.sum ul{margin:0;padding-left:20px}
+.sum li{margin:4px 0}
+.toc{color:var(--mute);font-size:15px;margin:0;padding-left:20px}
 .ex{padding:10px 12px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);border-radius:0 10px 10px 0;font-size:15px}
 .hint{color:#8a87b0;font-size:14px}
 .opts{display:grid;gap:10px;margin-top:14px}
@@ -132,12 +140,20 @@ function home(){
 
 function lesson(){
   const k=V.t,th=T[k].theory||[],c=T[k].color;
+  if(V.step<0){
+    app.innerHTML=`<div class="top"><button class="back" data-go="home">←</button><div class="pbar"><i style="width:0%"></i></div></div>
+    <h1>${esc(T[k].name)}</h1><p class="sub">${th.length} шагов теории и проверка</p>
+    ${T[k].sum?`<div class="sum"><h3>Главное за минуту</h3><ul>${T[k].sum.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
+    <div class="sum"><h3>В этом уроке</h3><ol class="toc">${th.map(x=>`<li>${esc(x.h)}</li>`).join("")}</ol></div>
+    <div class="row"><button class="btn ok" data-a="nextth">Начать урок</button></div>`;
+    return;
+  }
   if(V.step<th.length){
     const x=th[V.step];
     app.innerHTML=`<div class="top"><button class="back" data-go="home">←</button><div class="pbar"><i style="width:${V.step/th.length*50}%"></i></div></div>
     <div class="panel" style="--c:${c}"><div class="tab"><span>${esc(T[k].name)} · теория</span><span>${V.step+1}/${th.length}</span></div>
-    <div class="pbody"><div class="q">${esc(x.h)}</div><div>${esc(x.p)}</div>${x.ex?`<div class="ex"><b>Пример.</b> ${esc(x.ex)}</div>`:""}</div></div>
-    <div class="row">${V.step?'<button class="btn alt" data-a="prev">Назад</button>':""}<button class="btn ok" data-a="nextth">${V.step===th.length-1?"К проверке":"Понятно"}</button></div>`;
+    <div class="pbody">${x.q?`<div class="hook">${esc(x.q)}</div>`:""}<div class="q">${esc(x.h)}</div><div>${esc(x.p)}</div>${x.ex?`<div class="ex"><b>Пример.</b> ${esc(x.ex)}</div>`:""}${x.s?`<div class="short"><b>Коротко:</b> ${esc(x.s)}</div>`:""}</div></div>
+    <div class="row"><button class="btn alt" data-a="prev">Назад</button><button class="btn ok" data-a="nextth">${V.step===th.length-1?"К проверке":"Понятно"}</button></div>`;
     return;
   }
   go("run",{mode:"lesson",t:k,from:"home",list:shuffle(byTopic(k)).map(i=>i.key)});
@@ -208,13 +224,13 @@ function finish(){
 }
 
 function theory(){
-  app.innerHTML=`<h1>Теория</h1><p class="sub">Конспект всех уроков с примерами</p><div style="height:14px"></div>`+Object.keys(T).map((k,i,ks)=>{const sec=T[k].sec||"Базовый курс";return (i===0||sec!==(T[ks[i-1]].sec||"Базовый курс")?`<h2>${esc(sec)}</h2>`:"")+`<section class="th" style="--c:${T[k].color}"><h3>${esc(T[k].name)}</h3><dl>${(T[k].theory||[]).map(x=>`<dt>${esc(x.h)}</dt><dd>${esc(x.p)}${x.ex?`<div class="ex"><b>Пример.</b> ${esc(x.ex)}</div>`:""}</dd>`).join("")}</dl></section>`}).join("");
+  app.innerHTML=`<h1>Теория</h1><p class="sub">Конспект всех уроков с примерами</p><div style="height:14px"></div>`+Object.keys(T).map((k,i,ks)=>{const sec=T[k].sec||"Базовый курс";return (i===0||sec!==(T[ks[i-1]].sec||"Базовый курс")?`<h2>${esc(sec)}</h2>`:"")+`<section class="th" style="--c:${T[k].color}"><h3>${esc(T[k].name)}</h3><dl>${T[k].sum?`<dd class="short" style="margin-top:12px"><b>Главное:</b> ${T[k].sum.map(esc).join(". ")}.</dd>`:""}${(T[k].theory||[]).map(x=>`<dt>${esc(x.h)}</dt><dd>${esc(x.p)}${x.ex?`<div class="ex"><b>Пример.</b> ${esc(x.ex)}</div>`:""}${x.s?`<div class="short" style="margin-top:8px"><b>Коротко:</b> ${esc(x.s)}</div>`:""}</dd>`).join("")}</dl></section>`}).join("");
 }
 
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.dataset.go){hap();return go(b.dataset.go)}
-  if(b.dataset.lesson){hap();return go("lesson",{t:b.dataset.lesson,step:0})}
+  if(b.dataset.lesson){hap();return go("lesson",{t:b.dataset.lesson,step:-1})}
   if(b.dataset.o!==undefined&&V.ans===null)return answerMC(+b.dataset.o);
   if(b.dataset.g!==undefined){const it=V.list[V.i],g=+b.dataset.g;grade(it,g);V.res.push({t:ITEMS.find(x=>x.key===it).t,ok:g>0});hap(g?"success":"error");
     if(g===0&&!V.retry?.includes(it)){(V.retry=V.retry||[]).push(it);V.list.push(it)}V.i++;V.show=false;return run()}
